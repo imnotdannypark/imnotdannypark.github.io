@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to Eat · Danny Park</title>
+<meta name="claude:search" content="A minimal detail page on a soft white page with green accents describing one portfolio item: a headline figure, a short list of what was done and the tools used. It reads like a case study page.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>.pts{padding-left:20px;max-width:40em}.pts li{margin-bottom:10px}.open{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:10px;background:var(--green);color:light-dark(#fff,#0f1a13);font-weight:600;text-decoration:none}</style>
+</head>
+<body>
+<nav><div class="in"><a class="brand" href="../../index.html">Danny Park</a><ul><li><a href="../../index.html">Home</a></li></ul></div></nav>
+<main>
+<a class="back" href="../index.html">← Portfolio</a>
+<p class="note" style="margin:0 0 8px">Side project</p>
+<h1>What to Eat</h1>
+<p class="sub">A lunch and dinner picker that suggests three options at a time.</p>
+<div class="k" style="font-size:40px">107<small>home recipes</small></div>
+<p style="margin:28px 0 0"><a class="open" href="app/index.html">Open the app</a></p>
+<p class="note" style="margin-top:10px">The app is in Korean. The original runs on a Python server; this web version runs the same logic in your browser.</p>
+<h2 style="margin-top:40px">What it does</h2>
+<ul class="pts"><li>Pick lunch or dinner, then eat out or cook at home, and leave out the cuisines you don't feel like.</li><li>Eating out: finds restaurants near you from OpenStreetMap and ranks them by distance, diet fit and a little randomness, so the same cuisine doesn't show up twice in a row.</li><li>Cooking at home: enter 3 to 5 ingredients you have and it matches them against 107 recipes, putting the dishes that use the most of them first.</li><li>Diet (vegetarian, vegan, pescatarian, halal) and nine allergens are saved in your browser and applied to every suggestion. Allergy flags are estimates by cuisine, not a guarantee.</li></ul>
+<h2 style="margin-top:40px">Tools</h2>
+<p class="sub">Python, FastAPI, JavaScript, OpenStreetMap</p>
+<h2 style="margin-top:40px">How I built it</h2>
+<p class="sub">Built with Claude as a coding assistant. I came up with the idea, designed the structure, and handled debugging and revisions.</p>
+</main>
+<footer><div class="in">&copy; 2026 Danny Park · waveholdings.net</div></footer>
+<script>
+{
+if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
+}
+</script>
+</body>
+</html>

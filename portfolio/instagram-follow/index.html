@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram Follow Check · Danny Park</title>
+<meta name="claude:search" content="A minimal detail page on a soft white page with green accents describing one portfolio item: a headline figure, a short list of what was done and the tools used. It reads like a case study page.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>.pts{padding-left:20px;max-width:40em}.pts li{margin-bottom:10px}.open{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:10px;background:var(--green);color:light-dark(#fff,#0f1a13);font-weight:600;text-decoration:none}</style>
+</head>
+<body>
+<nav><div class="in"><a class="brand" href="../../index.html">Danny Park</a><ul><li><a href="../../index.html">Home</a></li></ul></div></nav>
+<main>
+<a class="back" href="../index.html">← Portfolio</a>
+<p class="note" style="margin:0 0 8px">Side project</p>
+<h1>Instagram Follow Check</h1>
+<p class="sub">A dashboard that compares your Instagram followers and following from your own data export.</p>
+<div class="k" style="font-size:40px">0<small>data sent to a server</small></div>
+<p style="margin:28px 0 0"><a class="open" href="app/index.html">Open the app</a></p>
+<p class="note" style="margin-top:10px">The app is in Korean. It only reads the export you choose; it never logs in to Instagram or collects anyone else's data.</p>
+<h2 style="margin-top:40px">What it does</h2>
+<ul class="pts"><li>Load the ZIP you download from Instagram's "Download your information" (JSON format). Nothing is uploaded: the file is read inside your browser.</li><li>Shows who you follow that doesn't follow you back, who follows you that you don't follow, and your mutuals, with search, sorting and a copy button.</li><li>Load an older export too and it shows followers you gained and lost since then.</li><li>A yearly timeline of when follows started, plus growth tips drawn from the insights in a professional account's export.</li></ul>
+<h2 style="margin-top:40px">Tools</h2>
+<p class="sub">JavaScript, SVG, zip.js</p>
+<h2 style="margin-top:40px">How I built it</h2>
+<p class="sub">Built with Claude as a coding assistant. I came up with the idea, designed the structure, and handled debugging and revisions.</p>
+</main>
+<footer><div class="in">&copy; 2026 Danny Park · waveholdings.net</div></footer>
+<script>
+{
+if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 뭐 먹지</title>
+<meta name="claude:search" content="점심이나 저녁 메뉴를 추천하는 앱. 끼니와 식당/집밥을 고르고 안 당기는 음식을 빼면 세 가지를 추천한다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 14h26a13 13 0 0 1-26 0z' fill='%23d92b1c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#meal">오늘 뭐 먹지</a>
+  <nav id="slip" aria-label="지금까지 고른 것"></nav>
+  <button id="open-prefs" class="quiet" type="button">식단 설정</button>
+</header>
+
+<main>
+  <section id="step-meal" class="split" hidden>
+    <h1 class="sr">어떤 끼니를 고를까요?</h1>
+    <button type="button" data-meal="lunch" class="lunch">
+      <span><b>점심</b><small></small></span>
+      <svg viewBox="0 0 400 300" aria-hidden="true">
+        <ellipse cx="200" cy="278" rx="150" ry="16" fill="#000" opacity=".14"/>
+        <path d="M30 120h340c0 92-70 158-170 158S30 212 30 120z" fill="#fff"/>
+        <path d="M270 120h100c0 92-70 158-170 158 60-30 76-90 70-158z" fill="#e8dcc0"/>
+        <ellipse cx="200" cy="120" rx="170" ry="56" fill="#fff"/><ellipse cx="200" cy="122" rx="152" ry="46" fill="#4a2a1a"/>
+        <path d="M200 122 60 104q30-26 96-27z" fill="#f07d1a"/><path d="M200 122 160 77q60-6 106 5z" fill="#5d8f2c"/>
+        <path d="m200 122 70-39q58 8 76 30z" fill="#fff3cf"/><path d="m200 122 148-4q-2 26-70 40z" fill="#8c4a2a"/>
+        <path d="m200 122 74 37q-70 16-142 2z" fill="#2f6b34"/><path d="m200 122-66 38q-72-10-84-42z" fill="#f3d9a4"/>
+        <ellipse cx="200" cy="112" rx="56" ry="25" fill="#fff"/><ellipse cx="203" cy="106" rx="24" ry="13" fill="#ff9d00"/><ellipse cx="197" cy="102" rx="8" ry="3" fill="#ffd98a"/>
+      </svg>
+    </button>
+    <button type="button" data-meal="dinner" class="dinner">
+      <span><b>저녁</b><small></small></span>
+      <svg viewBox="0 0 400 300" aria-hidden="true">
+        <ellipse cx="200" cy="280" rx="160" ry="15" fill="#000" opacity=".35"/>
+        <path d="M20 138h44v34H36q-16 0-16-16zM380 138h-44v34h28q16 0 16-16z" fill="#1f1512"/>
+        <path d="M46 118h308l-18 130q-4 30-36 30H100q-32 0-36-30z" fill="#3a2821"/>
+        <path d="M262 118h92l-18 130q-4 30-36 30h-70q34-60 32-160z" fill="#271a15"/>
+        <ellipse cx="200" cy="118" rx="154" ry="48" fill="#55392d"/><ellipse cx="200" cy="121" rx="136" ry="38" fill="#e2401f"/>
+        <path d="M66 124q60 34 134 34t134-34q-10 35-134 35T66 124z" fill="#b32813"/>
+        <path d="m112 104 46-12 22 18-46 13z" fill="#fff6e0"/><path d="m112 104 22 19v12l-22-18z" fill="#e2cfa5"/><path d="m134 123 46-13v12l-46 13z" fill="#f0dfba"/>
+        <path d="m212 122 48-8 18 18-48 8z" fill="#fff6e0"/><path d="m212 122 18 18v9l-18-17z" fill="#e2cfa5"/>
+        <g fill="none" stroke="#7fae3c" stroke-width="8"><ellipse cx="216" cy="98" rx="13" ry="7"/><ellipse cx="286" cy="112" rx="13" ry="7"/><ellipse cx="184" cy="140" rx="13" ry="6"/></g>
+        <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".3"><path d="M140 66q-18-22 0-42t0-20"/><path d="M204 60q-18-22 0-42t0-18"/><path d="M266 66q-18-22 0-42t0-20"/></g>
+      </svg>
+    </button>
+  </section>
+
+  <section id="step-place" class="page" hidden>
+    <h1>어디서 먹을까요?</h1>
+    <div class="choices">
+      <button type="button" data-place="restaurant"><b>식당</b><span>주변 식당 중에서 골라 드려요</span></button>
+      <button type="button" data-place="home"><b>집</b><span>집에 있는 재료로 만들 메뉴를 골라 드려요</span></button>
+    </div>
+  </section>
+
+  <section id="step-filter" class="page" hidden>
+    <h1>안 당기는 건 빼세요</h1>
+    <p id="diet-line"></p>
+    <div id="cuisines" class="chips" role="group" aria-label="제외할 음식 종류"></div>
+    <p id="cuisine-count" class="hint" aria-live="polite"></p>
+    <form id="location" novalidate>
+      <h2>어느 동네에서 찾을까요?</h2>
+      <div class="row">
+        <button type="button" id="gps">현재 위치 사용</button>
+        <label class="sr" for="address">주소나 동네</label>
+        <input id="address" placeholder="또는 주소·동네 입력" autocomplete="street-address" maxlength="200">
+        <button type="submit">찾기</button>
+      </div>
+      <p id="location-status" class="hint" role="status"></p>
+      <div class="chips" id="radius" role="group" aria-label="거리"></div>
+    </form>
+    <div class="actions"><button type="button" id="filter-next" class="primary"></button></div>
+  </section>
+
+  <section id="step-ingredients" class="page" hidden>
+    <h1>핵심 재료가 뭐예요?</h1>
+    <p>집에 있는 재료를 3~5개 골라 주세요. 소금이나 간장 같은 양념은 빼도 돼요.</p>
+    <form id="ingredient-form">
+      <div class="row">
+        <label class="sr" for="ingredient">재료 이름</label>
+        <input id="ingredient" placeholder="예: 두부" autocomplete="off" maxlength="20">
+        <button type="submit">추가</button>
+      </div>
+    </form>
+    <p id="ingredient-status" class="hint" role="status"></p>
+    <div id="picked" class="chips" aria-label="고른 재료"></div>
+    <h2>자주 쓰는 재료</h2>
+    <div id="suggested" class="chips"></div>
+    <div class="actions"><button type="button" id="cook" class="primary">추천받기</button></div>
+  </section>
+
+  <section id="step-results" class="page" hidden>
+    <h1 id="results-title" tabindex="-1"></h1>
+    <p id="results-note" class="hint" role="status"></p>
+    <div id="results"></div>
+    <div class="actions" id="results-actions"></div>
+  </section>
+</main>
+
+<dialog id="prefs" aria-labelledby="prefs-title">
+  <form method="dialog">
+    <h2 id="prefs-title">식단 설정</h2>
+    <h3>식단</h3><div id="diets" class="chips"></div>
+    <h3>알러지</h3><div id="allergens" class="chips"></div>
+    <p class="hint">이 브라우저에 저장되고, 추천받을 때마다 적용돼요.</p>
+    <button class="primary">완료</button>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
