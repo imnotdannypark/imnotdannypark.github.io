@@ -34,16 +34,18 @@ button{justify-self:start;min-height:48px;padding:0 28px;border:0;border-radius:
 <button type="submit">Send</button>
 <p id="msg" role="status"></p>
 </form>
-<p class="note">Send opens your email app. You can also write to <a href="mailto:dannypark@waveholdings.net">dannypark@waveholdings.net</a></p>
+<p class="note">Send opens your email app. You can also write to <a id="em" href="#">dannypark [at] waveholdings [dot] net</a></p>
 </section>
 <script>
 {
 const $=id=>document.getElementById(id);
+const addr=['dannypark','waveholdings','net'].reduce((x,y,i)=>x+(i==1?'\u0040':'.')+y);
+$('em').textContent=addr;$('em').href='mai'+'lto:'+addr;
 $('f').addEventListener('submit',e=>{
 e.preventDefault();
 const n=$('name').value.trim(),m=$('from').value.trim(),s=$('subj').value.trim(),b=$('body').value.trim();
 if(!n||!m||!s||!b){$('msg').textContent='Please fill in every field.';return}
-location.href='mailto:dannypark@waveholdings.net?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b+'\n\nFrom: '+n+' ('+m+')');
+location.href='mai'+'lto:'+addr+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b+'\n\nFrom: '+n+' ('+m+')');
 $('msg').textContent='Opening your email app to send.';
 });
 }
