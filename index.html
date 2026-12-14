@@ -50,18 +50,25 @@ const addr=['dannypark','waveholdings','net'].reduce((x,y,i)=>x+(i==1?'\u0040':'
 $('em').textContent=addr;$('em').href='mai'+'lto:'+addr;
 const f=$('f'),msg=$('msg'),send=$('send');
 const say=(t,bad)=>{msg.textContent=t;msg.classList.toggle('bad',!!bad)};
+const LIM=3,KEY='w3f-sent';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o.day===today()?o:{day:today(),n:{}}}catch(_){return{day:today(),n:{}}}};
+const count=a=>load().n[a]||0;
+const bump=a=>{const o=load();o.n[a]=(o.n[a]||0)+1;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(_){}};
 f.addEventListener('submit',async e=>{
 e.preventDefault();
 const n=$('name').value.trim(),m=$('from').value.trim(),s=$('subj').value.trim(),b=$('body').value.trim();
 if(!n||!m||!s||!b){say('Please fill in every field.',true);return}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){say('Please check your email address.',true);return}
+const who=m.toLowerCase();
+if(count(who)>=LIM){say("You've reached today's limit of 3 messages from this address. For anything more, please email me directly at "+addr+'.',true);return}
 const cap=f.querySelector('textarea[name=h-captcha-response]');
 if(cap&&!cap.value){say('Please complete the captcha.',true);return}
 send.disabled=true;say('Sending…');
 try{
 const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
 const j=await r.json().catch(()=>({}));
-if(r.ok&&j.success){f.reset();say("Thanks, your message was sent. I'll reply by email.")}
+if(r.ok&&j.success){bump(who);f.reset();say("Thanks, your message was sent. I'll reply by email.")}
 else say("Sorry, it didn't send. Please try again, or email me at the address below.",true);
 }catch(_){say("Sorry, it didn't send. Please try again, or email me at the address below.",true)}
 finally{send.disabled=false;if(window.hcaptcha)try{hcaptcha.reset()}catch(_){}}
