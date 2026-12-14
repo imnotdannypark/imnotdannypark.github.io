@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Markov Analysis · Danny Park</title>
+<meta name="claude:search" content="An interactive dashboard for a simulated Bitcoin transaction network, on a soft white page with green accents. A damping-factor slider recomputes PageRank in the browser, updating the share held by exchanges, a top 10 ranking as bars and a sensitivity line chart, and a wallet lookup shows any wallet's rank. It is a portfolio case study page.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>
+main{max-width:980px}
+.lede{font-size:18px;color:var(--ink);max-width:38em;margin:0 0 28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:0 0 40px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--field)}
+.stat b{display:block;font-size:26px;font-weight:600;line-height:1.15}
+.stat span{color:var(--soft);font-size:13px}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--field);padding:24px;margin-bottom:24px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:24px}
+.ctl label{font-weight:500;font-size:15px}
+input[type=range]{flex:1 1 220px;accent-color:var(--green);height:44px}
+.ctl output{font:600 20px Inter,sans-serif;color:var(--green);min-width:3.2em}
+.big{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;align-items:start}
+.share b{display:block;font-size:52px;font-weight:600;line-height:1;color:var(--green)}
+.share span{color:var(--soft);font-size:14px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:4px;background:light-dark(#c9d2cc,#3a463f)}
+.bar.ex i{background:var(--green)}
+.bar em{font-style:normal;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+.chart h3,.panel>h3{margin-bottom:4px}
+.chart p,.panel>p{margin:0 0 12px;color:var(--soft);font-size:14px}
+svg{display:block;width:100%;height:240px}
+svg text{fill:var(--soft);font:12px Inter,sans-serif}
+.find{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.find input{font:16px Inter,sans-serif;width:140px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.find input:focus{outline:2px solid var(--green);border-color:transparent}
+#who{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+#who div{background:var(--tint);border-radius:10px;padding:10px 12px}
+#who b{display:block;font-size:18px}#who span{font-size:12px;color:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;counter-reset:s}
+.how div{border-top:2px solid var(--green);padding-top:10px}
+.how p{margin:4px 0 0;color:var(--soft);font-size:14px}
+#load{color:var(--soft)}
+@media(max-width:640px){.big{grid-template-columns:minmax(0,1fr)}.share b{font-size:44px}}
+</style>
+</head>
+<body>
+<nav><div class="in"><a class="brand" href="../../index.html">Danny Park</a><ul><li><a href="../../index.html">Home</a></li></ul></div></nav>
+<main>
+<a class="back" href="../index.html">← Portfolio</a>
+<p class="note" style="margin:0 0 8px">MATH 2270 Linear Algebra, extended as a personal project</p>
+<h1>Five exchanges hold most of the network's influence</h1>
+<p class="lede">I modeled a Bitcoin transaction network as a Markov chain and ranked every node with PageRank. Move the slider to see how the ranking changes with the damping factor.</p>
+<div class="stats" id="stats"><p id="load">Loading the network…</p></div>
+
+<div class="panel">
+<div class="ctl"><label for="a">Damping factor (α)</label><input id="a" type="range" min="0.5" max="0.99" step="0.01" value="0.85"><output id="av" for="a">0.85</output></div>
+<div class="big">
+<div class="share"><b id="sh">–</b><span>of stationary probability sits on the 5 exchanges</span></div>
+<div><h3 style="margin-bottom:10px">Top 10 nodes by influence</h3><div class="bars" id="bars"></div></div>
+</div>
+</div>
+
+<div class="panel chart">
+<h3>Exchange share across damping factors</h3>
+<p>Higher α means funds follow real transactions longer before a random jump, so influence concentrates further on exchanges.</p>
+<svg id="ch" role="img" aria-label="Line chart of exchange share by damping factor"></svg>
+</div>
+
+<div class="panel">
+<h3>Look up a wallet</h3>
+<p>Enter a wallet number from 0 to 999.</p>
+<div class="find"><input id="w" inputmode="numeric" placeholder="e.g. 531" aria-label="Wallet number"></div>
+<div id="who"></div>
+</div>
+
+<h2 style="margin-top:48px">How it works</h2>
+<div class="how" style="margin-top:16px">
+<div><h3>1. Simulate</h3><p>100,000 transactions among 1,000 wallets and 5 exchanges. Wallet activity follows a Pareto distribution to mimic real inequality.</p></div>
+<div><h3>2. Transition matrix</h3><p>Count transfers between every pair of nodes and normalize each row into probabilities.</p></div>
+<div><h3>3. PageRank</h3><p>Power iteration with a damping factor and dangling-node handling until the stationary distribution converges.</p></div>
+<div><h3>4. Rank</h3><p>The stationary probability of each node is its influence: where funds tend to end up over time.</p></div>
+</div>
+<p class="note" style="margin-top:32px">Data is simulated by the project code (random seed 42). Self-transfers are removed, leaving the active nodes and transactions shown above. Everything on this page is computed in your browser.</p>
+<p><a href="https://github.com/imnotdannypark/btc-markov-analysis">View code on GitHub</a></p>
+</main>
+<footer><div class="in">&copy; 2026 Danny Park · waveholdings.net</div></footer>
+<script>
+{
+if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('en-US');
+let D,n,rowSum,isEx,cache=new Map();
+function pagerank(al){
+  const k=al.toFixed(2);if(cache.has(k))return cache.get(k);
+  let pi=new Float64Array(n).fill(1/n);const nx=new Float64Array(n);
+  for(let it=0;it<2000;it++){
+    let dm=0;for(let i=0;i<n;i++)if(!rowSum[i])dm+=pi[i];
+    nx.fill(0);
+    for(let e=0;e<D.src.length;e++){const i=D.src[e];nx[D.dst[e]]+=pi[i]*D.cnt[e]/rowSum[i]}
+    let diff=0;const base=(al*dm+(1-al))/n;
+    for(let j=0;j<n;j++){const v=al*nx[j]+base;diff+=Math.abs(v-pi[j]);pi[j]=v}
+    if(diff<1e-12)break;
+  }
+  let s=0;for(const v of pi)s+=v;for(let j=0;j<n;j++)pi[j]/=s;
+  const order=[...pi.keys()].sort((x,y)=>pi[y]-pi[x]);const rank=new Int32Array(n);order.forEach((j,r)=>rank[j]=r+1);
+  let ex=0;for(let j=0;j<n;j++)if(isEx[j])ex+=pi[j];
+  const res={pi,order,rank,ex};cache.set(k,res);return res;
+}
+function show(){
+  const al=+$('a').value;$('av').textContent=al.toFixed(2);
+  const r=pagerank(al);$('sh').textContent=(r.ex*100).toFixed(1)+'%';
+  const top=r.order.slice(0,10),mx=r.pi[top[0]];
+  $('bars').innerHTML=top.map(j=>`<div class="bar${isEx[j]?' ex':''}"><span>${D.nodes[j].replace('Wallet_','Wallet ')}</span><i style="width:${(r.pi[j]/mx*100).toFixed(1)}%"></i><em>${(r.pi[j]*100).toFixed(2)}%</em></div>`).join('');
+  draw();lookup();
+}
+const xs=[];for(let a=50;a<=99;a++)xs.push(a/100);
+function draw(){
+  const svg=$('ch'),W=svg.clientWidth||600,H=240,L=44,R=14,T=12,B=30;
+  const ys=xs.map(a=>pagerank(a).ex*100),lo=Math.floor(Math.min(...ys)/10)*10,hi=Math.ceil(Math.max(...ys)/10)*10;
+  const X=a=>L+(a-.5)/(.49)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let g='';for(let v=lo;v<=hi;v+=10)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+  for(const a of [.5,.6,.7,.8,.9,.99])g+=`<text x="${X(a)}" y="${H-8}" text-anchor="middle">${a}</text>`;
+  const p=xs.map((a,i)=>(i?'L':'M')+X(a).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join('');
+  const al=+$('a').value,cy=pagerank(al).ex*100;
+  svg.innerHTML=g+`<path d="${p}" fill="none" stroke="var(--green)" stroke-width="2.5"/><line x1="${X(al)}" x2="${X(al)}" y1="${T}" y2="${H-B}" stroke="var(--green)" stroke-dasharray="3 4" opacity=".6"/><circle cx="${X(al)}" cy="${Y(cy)}" r="5" fill="var(--green)"/><text x="${Math.min(X(al)+8,W-R-60)}" y="${Y(cy)-10}">${cy.toFixed(1)}%</text>`;
+}
+function lookup(){
+  const v=$('w').value.trim();if(!D)return;
+  if(v===''){$('who').innerHTML='';return}
+  const j=D.nodes.indexOf('Wallet_'+(+v));
+  if(!/^\d+$/.test(v)||+v>999){$('who').innerHTML='<p class="note">Enter a number from 0 to 999.</p>';return}
+  if(j<0){$('who').innerHTML='<p class="note">This wallet made no transfers after self-transfers were removed.</p>';return}
+  const r=pagerank(+$('a').value);
+  const c=[['#'+fmt(r.rank[j]),'rank of '+fmt(n)],[(r.pi[j]*100).toFixed(3)+'%','influence'],[fmt(D.sent[j]),'transfers sent'],[fmt(D.recv[j]),'transfers received'],[fmt(D.vin[j])+' BTC','received volume']];
+  $('who').innerHTML=c.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+fetch('network.json').then(r=>r.json()).then(d=>{
+  D=d;n=d.nodes.length;rowSum=new Float64Array(n);
+  for(let e=0;e<d.src.length;e++)rowSum[d.src[e]]+=d.cnt[e];
+  isEx=d.nodes.map(x=>d.exchanges.includes(x));
+  $('stats').innerHTML=[[fmt(n),'active nodes'],[fmt(d.tx),'transactions'],[fmt(d.pairs),'sender to receiver pairs'],[fmt(Math.round(d.volume))+' BTC','total volume']].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  show();
+  $('a').addEventListener('input',show);
+  $('w').addEventListener('input',lookup);
+  new ResizeObserver(()=>draw()).observe($('ch'));
+}).catch(()=>{$('stats').innerHTML='<p class="note">The network data could not load.</p>'});
+}
+</script>
+</body>
+</html>

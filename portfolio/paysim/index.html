@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaySim Fraud Explorer · Danny Park</title>
+<meta name="claude:search" content="A minimal detail page on a soft white page with green accents describing one portfolio item: a headline figure, a short list of what was done and the tools used. It reads like a case study page.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>.pts{padding-left:20px;max-width:40em}.pts li{margin-bottom:10px}</style>
+</head>
+<body>
+<nav><div class="in"><a class="brand" href="../../index.html">Danny Park</a><ul><li><a href="../../index.html">Home</a></li></ul></div></nav>
+<main>
+<a class="back" href="../index.html">← Portfolio</a>
+<p class="note" style="margin:0 0 8px">Project</p>
+<h1>PaySim Fraud Explorer</h1>
+<p class="sub">Validation pipeline and interactive fraud dashboard.</p>
+<div class="k" style="font-size:40px">6.3M<small>transactions</small></div>
+<h2 style="margin-top:40px">What I did</h2>
+<ul class="pts"><li>Python/pandas pipeline that validates 6.3 million simulated financial transactions by reconciling aggregated metrics against the raw CSV records.</li><li>Interactive D3.js dashboard showing fraud by transaction type, time and amount.</li><li>Found the fraud rate for TRANSFER transactions was 4.2 times that of CASH_OUT, despite similar fraud counts.</li></ul>
+<h2 style="margin-top:40px">Tools</h2>
+<p class="sub">Python, pandas, D3.js</p>
+
+</main>
+<footer><div class="in">&copy; 2026 Danny Park · waveholdings.net</div></footer>
+<script>
+{
+if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
+}
+</script>
+</body>
+</html>

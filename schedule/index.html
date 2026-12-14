@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule · Danny Park</title>
+<meta name="claude:search" content="A minimal scheduling page on a soft white page with green accents, titled When we meet, where visitors pick an open time from an embedded booking calendar. It works like a book-a-meeting page.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>form{display:grid;gap:18px;max-width:600px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,textarea{font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--green);border-color:transparent}
+textarea{min-height:160px;resize:vertical}
+button{justify-self:start;min-height:48px;padding:0 28px;border:0;border-radius:10px;background:var(--green);color:light-dark(#fff,#0f1a13);font:600 16px Inter,sans-serif;cursor:pointer}
+#msg{font-size:14px;color:var(--green);min-height:1.4em;margin:0}
+.slot{border:1px dashed var(--line);border-radius:14px;background:var(--field);min-height:260px;display:grid;place-items:center;text-align:center;padding:32px;color:var(--soft)}
+.slot b{display:block;color:var(--ink);margin-bottom:6px}.book{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:10px;background:var(--green);color:light-dark(#fff,#0f1a13);font-weight:600;text-decoration:none}
+.slot{min-height:220px}
+.cal{display:block;width:100%;height:640px;border-radius:14px;background:#fff}
+.fallback{margin-top:18px;color:var(--soft);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="in"><a class="brand" href="../index.html">Danny Park</a><ul><li><a href="../index.html">Contact</a></li><li><a href="index.html" aria-current="page">Schedule</a></li><li><a href="../portfolio/index.html">Portfolio</a></li></ul></div></nav>
+<main>
+<section id="meet" style="margin:0;padding:0;border:0">
+<h1>When we meet</h1>
+<p class="sub">Pick a time that works for you. Open times follow my calendar.</p>
+<!-- Google Calendar Appointment Scheduling begin -->
+<iframe class="cal" title="Book a time with Danny" src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3guJO1-WdCXpL2Qawl9vTpEBYrIOpTxLZupoStqCBri164CWEdi9y85Hnsj9TLh5Sqt3SdO0UR?gv=true" style="border:0" width="100%" height="600" frameborder="0"></iframe>
+<!-- end Google Calendar Appointment Scheduling -->
+<p class="fallback">Calendar not loading? <a class="book" href="https://calendar.app.google/sYHwT5gBNJtG5WFu6">Open the booking page</a></p>
+</section>
+</main>
+<footer><div class="in">&copy; 2026 Danny Park · waveholdings.net</div></footer>
+<script>
+{
+if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
+}
+</script>
+</body>
+</html>

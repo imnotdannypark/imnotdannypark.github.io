@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Review Analysis · Danny Park</title>
+<meta name="claude:search" content="A minimal detail page on a soft white page with green accents describing one portfolio item: a headline figure, a short list of what was done and the tools used. It reads like a case study page.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>.pts{padding-left:20px;max-width:40em}.pts li{margin-bottom:10px}</style>
+</head>
+<body>
+<nav><div class="in"><a class="brand" href="../../index.html">Danny Park</a><ul><li><a href="../../index.html">Home</a></li></ul></div></nav>
+<main>
+<a class="back" href="../index.html">← Portfolio</a>
+<p class="note" style="margin:0 0 8px">Project</p>
+<h1>Recipe Review Analysis</h1>
+<p class="sub">Exploratory NLP and topic modeling on recipe reviews.</p>
+<div class="k" style="font-size:40px">6,000<small>reviews</small></div>
+<h2 style="margin-top:40px">What I did</h2>
+<ul class="pts"><li>Preprocessed 6,000 Allrecipes reviews with tokenization and stopword removal to look past star ratings.</li><li>Built a 2,784 × 98 trigram feature matrix and reduced it with PCA.</li><li>Used KeyBERT for keywords and Latent Dirichlet Allocation for topic modeling.</li></ul>
+<h2 style="margin-top:40px">Tools</h2>
+<p class="sub">Python, NLP, KeyBERT, LDA</p>
+<p><a href="https://github.com/imnotdannypark/Recipe-Review-Analysis">View code on GitHub</a></p>
+</main>
+<footer><div class="in">&copy; 2026 Danny Park · waveholdings.net</div></footer>
+<script>
+{
+if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
+}
+</script>
+</body>
+</html>
