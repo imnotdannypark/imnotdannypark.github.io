@@ -15,6 +15,9 @@ input:focus,textarea:focus{outline:2px solid var(--green);border-color:transpare
 textarea{min-height:160px;resize:vertical}
 button{justify-self:start;min-height:48px;padding:0 28px;border:0;border-radius:10px;background:var(--green);color:light-dark(#fff,#0f1a13);font:600 16px Inter,sans-serif;cursor:pointer}
 #msg{font-size:14px;color:var(--green);min-height:1.4em;margin:0}
+#msg.bad{color:light-dark(#a33a2a,#f08a78)}
+.hp{display:none}
+button:disabled{opacity:.6;cursor:default}
 .slot{border:1px dashed var(--line);border-radius:14px;background:var(--field);min-height:260px;display:grid;place-items:center;text-align:center;padding:32px;color:var(--soft)}
 .slot b{display:block;color:var(--ink);margin-bottom:6px}</style>
 </head>
@@ -25,28 +28,43 @@ button{justify-self:start;min-height:48px;padding:0 28px;border:0;border-radius:
 <h1>Contact me</h1>
 <p class="sub">Questions, opportunities or just hello. Write below and it goes straight to my inbox.</p>
 <form id="f" novalidate>
+<input type="hidden" name="access_key" value="581a7fbf-c83f-44d8-b718-bf72032017e5">
+<input type="hidden" name="from_name" value="waveholdings.net contact form">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="two">
-<label>Your name<input id="name" autocomplete="name" required></label>
-<label>Your email<input id="from" type="email" autocomplete="email" required></label>
+<label>Your name<input id="name" name="name" autocomplete="name" required></label>
+<label>Your email<input id="from" name="email" type="email" autocomplete="email" required></label>
 </div>
-<label>Subject<input id="subj" required></label>
-<label>Message<textarea id="body" required></textarea></label>
-<button type="submit">Send</button>
+<label>Subject<input id="subj" name="subject" required></label>
+<label>Message<textarea id="body" name="message" required></textarea></label>
+<div class="h-captcha" data-captcha="true"></div>
+<button type="submit" id="send">Send</button>
 <p id="msg" role="status"></p>
 </form>
-<p class="note">Send opens your email app. You can also write to <a id="em" href="#">dannypark [at] waveholdings [dot] net</a></p>
+<p class="note">You can also write to me directly at <a id="em" href="#">dannypark [at] waveholdings [dot] net</a></p>
 </section>
 <script>
 {
 const $=id=>document.getElementById(id);
 const addr=['dannypark','waveholdings','net'].reduce((x,y,i)=>x+(i==1?'\u0040':'.')+y);
 $('em').textContent=addr;$('em').href='mai'+'lto:'+addr;
-$('f').addEventListener('submit',e=>{
+const f=$('f'),msg=$('msg'),send=$('send');
+const say=(t,bad)=>{msg.textContent=t;msg.classList.toggle('bad',!!bad)};
+f.addEventListener('submit',async e=>{
 e.preventDefault();
 const n=$('name').value.trim(),m=$('from').value.trim(),s=$('subj').value.trim(),b=$('body').value.trim();
-if(!n||!m||!s||!b){$('msg').textContent='Please fill in every field.';return}
-location.href='mai'+'lto:'+addr+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b+'\n\nFrom: '+n+' ('+m+')');
-$('msg').textContent='Opening your email app to send.';
+if(!n||!m||!s||!b){say('Please fill in every field.',true);return}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){say('Please check your email address.',true);return}
+const cap=f.querySelector('textarea[name=h-captcha-response]');
+if(cap&&!cap.value){say('Please complete the captcha.',true);return}
+send.disabled=true;say('Sending…');
+try{
+const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+const j=await r.json().catch(()=>({}));
+if(r.ok&&j.success){f.reset();say("Thanks, your message was sent. I'll reply by email.")}
+else say("Sorry, it didn't send. Please try again, or email me at the address below.",true);
+}catch(_){say("Sorry, it didn't send. Please try again, or email me at the address below.",true)}
+finally{send.disabled=false;if(window.hcaptcha)try{hcaptcha.reset()}catch(_){}}
 });
 }
 </script>
@@ -57,5 +75,6 @@ $('msg').textContent='Opening your email app to send.';
 if(location.hostname.endsWith('waveholdings.net'))for(const a of document.querySelectorAll('a[href$="index.html"]'))a.href=a.getAttribute('href').replace(/index\.html$/,'')||'./';
 }
 </script>
+<script src="https://web3forms.com/client/script.js" async defer></script>
 </body>
 </html>
