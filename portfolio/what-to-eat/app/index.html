@@ -4,24 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오늘 뭐 먹지</title>
-<meta name="claude:search" content="점심이나 저녁 메뉴를 추천하는 앱. 끼니와 식당/집밥을 고르고 안 당기는 음식을 빼면 세 가지를 추천한다.">
+<meta name="claude:search" content="점심이나 저녁 메뉴를 추천하는 앱. 끼니를 고른 뒤 외식, 집밥, 기분 중 하나로 메뉴를 추천받는다. 한국어, 영어, 일본어, 중국어로 볼 수 있다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 14h26a13 13 0 0 1-26 0z' fill='%23d92b1c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Dela+Gothic+One&family=ZCOOL+QingKe+HuangYou&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
-  <a class="logo" href="#meal">오늘 뭐 먹지</a>
-  <nav id="slip" aria-label="지금까지 고른 것"></nav>
-  <button id="open-prefs" class="quiet" type="button">식단 설정</button>
+  <a class="logo" href="#meal" data-i18n="title">오늘 뭐 먹지</a>
+  <nav id="slip" aria-label="Breadcrumb"></nav>
+  <label class="sr" for="lang" data-i18n="nav.lang">언어</label>
+  <select id="lang">
+    <option value="ko">한국어</option><option value="en">English</option>
+    <option value="ja">日本語</option><option value="zh">中文</option>
+  </select>
+  <button id="open-prefs" class="quiet" type="button" data-i18n="nav.prefs">식단 설정</button>
 </header>
 
 <main>
   <section id="step-meal" class="split" hidden>
-    <h1 class="sr">어떤 끼니를 고를까요?</h1>
+    <h1 class="sr" data-i18n="meal.question"></h1>
     <button type="button" data-meal="lunch" class="lunch">
-      <span><b>점심</b><small></small></span>
+      <span><b data-i18n="meal.lunch">점심</b><small></small></span>
       <svg viewBox="0 0 400 300" aria-hidden="true">
         <ellipse cx="200" cy="278" rx="150" ry="16" fill="#000" opacity=".14"/>
         <path d="M30 120h340c0 92-70 158-170 158S30 212 30 120z" fill="#fff"/>
@@ -34,7 +39,7 @@
       </svg>
     </button>
     <button type="button" data-meal="dinner" class="dinner">
-      <span><b>저녁</b><small></small></span>
+      <span><b data-i18n="meal.dinner">저녁</b><small></small></span>
       <svg viewBox="0 0 400 300" aria-hidden="true">
         <ellipse cx="200" cy="280" rx="160" ry="15" fill="#000" opacity=".35"/>
         <path d="M20 138h44v34H36q-16 0-16-16zM380 138h-44v34h28q16 0 16-16z" fill="#1f1512"/>
@@ -51,47 +56,38 @@
   </section>
 
   <section id="step-place" class="page" hidden>
-    <h1>어디서 먹을까요?</h1>
+    <h1 data-i18n="place.title"></h1>
     <div class="choices">
-      <button type="button" data-place="restaurant"><b>식당</b><span>주변 식당 중에서 골라 드려요</span></button>
-      <button type="button" data-place="home"><b>집</b><span>집에 있는 재료로 만들 메뉴를 골라 드려요</span></button>
+      <button type="button" data-place="restaurant"><b data-i18n="place.restaurant"></b><span data-i18n="place.restaurant_sub"></span></button>
+      <button type="button" data-place="home"><b data-i18n="place.home"></b><span data-i18n="place.home_sub"></span></button>
+      <button type="button" data-place="mood" class="wide"><b data-i18n="place.mood"></b><span data-i18n="place.mood_sub"></span></button>
     </div>
   </section>
 
   <section id="step-filter" class="page" hidden>
-    <h1>안 당기는 건 빼세요</h1>
+    <h1 data-i18n="filter.title"></h1>
     <p id="diet-line"></p>
-    <div id="cuisines" class="chips" role="group" aria-label="제외할 음식 종류"></div>
+    <div id="cuisines" class="chips" role="group" data-i18n-label="filter.excluded_label"></div>
     <p id="cuisine-count" class="hint" aria-live="polite"></p>
-    <form id="location" novalidate>
-      <h2>어느 동네에서 찾을까요?</h2>
-      <div class="row">
-        <button type="button" id="gps">현재 위치 사용</button>
-        <label class="sr" for="address">주소나 동네</label>
-        <input id="address" placeholder="또는 주소·동네 입력" autocomplete="street-address" maxlength="200">
-        <button type="submit">찾기</button>
-      </div>
-      <p id="location-status" class="hint" role="status"></p>
-      <div class="chips" id="radius" role="group" aria-label="거리"></div>
-    </form>
+    <div id="filter-loc"></div>
     <div class="actions"><button type="button" id="filter-next" class="primary"></button></div>
   </section>
 
   <section id="step-ingredients" class="page" hidden>
-    <h1>핵심 재료가 뭐예요?</h1>
-    <p>집에 있는 재료를 3~5개 골라 주세요. 소금이나 간장 같은 양념은 빼도 돼요.</p>
+    <h1 data-i18n="ing.title"></h1>
+    <p data-i18n="ing.body"></p>
     <form id="ingredient-form">
       <div class="row">
-        <label class="sr" for="ingredient">재료 이름</label>
-        <input id="ingredient" placeholder="예: 두부" autocomplete="off" maxlength="20">
-        <button type="submit">추가</button>
+        <label class="sr" for="ingredient" data-i18n="ing.label"></label>
+        <input id="ingredient" data-i18n-ph="ing.ph" autocomplete="off" maxlength="20">
+        <button type="submit" data-i18n="ing.add"></button>
       </div>
     </form>
     <p id="ingredient-status" class="hint" role="status"></p>
-    <div id="picked" class="chips" aria-label="고른 재료"></div>
-    <h2>자주 쓰는 재료</h2>
+    <div id="picked" class="chips" data-i18n-label="ing.picked"></div>
+    <h2 data-i18n="ing.suggested"></h2>
     <div id="suggested" class="chips"></div>
-    <div class="actions"><button type="button" id="cook" class="primary">추천받기</button></div>
+    <div class="actions"><button type="button" id="cook" class="primary" data-i18n="ing.cook"></button></div>
   </section>
 
   <section id="step-results" class="page" hidden>
@@ -100,15 +96,61 @@
     <div id="results"></div>
     <div class="actions" id="results-actions"></div>
   </section>
+
+  <section id="step-mood" class="page" hidden>
+    <h1 data-i18n="mood.title"></h1>
+    <div id="moods" class="chips moods" role="group" data-i18n-label="slip.mood"></div>
+    <h2><label for="ceiling" data-i18n="mood.price"></label></h2>
+    <div class="row price-row">
+      <input type="range" id="ceiling" min="1" max="8" step="1" value="5">
+      <label class="sr" for="currency" data-i18n="mood.currency"></label>
+      <select id="currency"><option>KRW</option><option>USD</option><option>JPY</option><option>CNY</option></select>
+    </div>
+    <blockquote id="sentence" aria-live="polite"></blockquote>
+    <div class="actions">
+      <button type="button" id="mood-go" class="primary" data-i18n="mood.go"></button>
+      <button type="button" id="mood-taste"></button>
+    </div>
+    <p id="taste-status" class="hint"></p>
+  </section>
+
+  <section id="step-verdict" class="page" hidden>
+    <p id="verdict-quote" class="quote"></p>
+    <h1 id="verdict-title" tabindex="-1"></h1>
+    <p id="verdict-line" class="lead"></p>
+    <p id="verdict-why" class="hint"></p>
+    <div class="actions" id="verdict-actions"></div>
+    <div id="verdict-where">
+      <h2 data-i18n="verdict.where"></h2>
+      <div id="verdict-loc"></div>
+      <div class="actions"><button type="button" id="find-places" class="primary" data-i18n="verdict.find"></button></div>
+      <p id="places-note" class="hint" role="status"></p>
+      <div id="places"></div>
+    </div>
+  </section>
+
+  <form id="location" novalidate>
+    <h2 data-i18n="loc.title"></h2>
+    <div class="row">
+      <button type="button" id="gps" data-i18n="loc.gps"></button>
+      <label class="sr" for="address" data-i18n="loc.address_label"></label>
+      <input id="address" data-i18n-ph="loc.address" autocomplete="street-address" maxlength="200">
+      <button type="submit" data-i18n="loc.find"></button>
+    </div>
+    <p id="location-status" class="hint" role="status"></p>
+    <div class="chips" id="radius" role="group" data-i18n-label="loc.radius"></div>
+  </form>
 </main>
 
 <dialog id="prefs" aria-labelledby="prefs-title">
   <form method="dialog">
-    <h2 id="prefs-title">식단 설정</h2>
-    <h3>식단</h3><div id="diets" class="chips"></div>
-    <h3>알러지</h3><div id="allergens" class="chips"></div>
-    <p class="hint">이 브라우저에 저장되고, 추천받을 때마다 적용돼요.</p>
-    <button class="primary">완료</button>
+    <h2 id="prefs-title" data-i18n="prefs.title"></h2>
+    <h3 data-i18n="prefs.diet"></h3><div id="diets" class="chips"></div>
+    <h3 data-i18n="prefs.allergy"></h3><div id="allergens" class="chips"></div>
+    <p class="hint" data-i18n="prefs.note"></p>
+    <h3 data-i18n="prefs.taste"></h3>
+    <p class="row"><span id="taste-count"></span><button type="button" id="clear-taste" class="quiet" data-i18n="prefs.clear"></button></p>
+    <button class="primary" data-i18n="prefs.done"></button>
   </form>
 </dialog>
 <script type="module" src="app.js"></script>
